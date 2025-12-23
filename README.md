@@ -8,7 +8,8 @@ I care deeply about memory architectures, intelligent agent frameworks, and deve
 
 ## 🌐 Socials:
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?logo=linkedin&logoColor=white)](https://linkedin.com/in/abhi-chakraborty) 
-[![Portfolio](https://img.shields.io/badge/dynamic/json?logo=appmanager&logoColor=white)](https://abhichakraborty.com/) 
+[![Profile](https://img.shields.io/badge/Profile-abhichakraborty.com-blue?logo=appstore&logoColor=white)](https://abhichakraborty.com)
+
 
 
 
