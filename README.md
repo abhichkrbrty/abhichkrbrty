@@ -1,38 +1,53 @@
 # Abhi Chakraborty
 
 Founder, RuruSystems Inc.  
-Building applied intelligence systems across memory, orchestration, and quantitative decision frameworks.
+Building modular intelligence systems across research, orchestration, memory, and product layers.
 
 ---
 
 ## What I’m building
 
-RuruSystems is an applied AI systems lab focused on turning research into structured, usable intelligence.
+RuruSystems is an applied intelligence systems lab focused on transforming research into structured, usable intelligence.
 
-The ecosystem includes:
+Core systems:
 
-- **Kāla** — orchestration engine that routes and interprets intelligence across systems  
-- **Kinetru** — quantitative intelligence interface for structured decision workflows  
+- **Kāla** — orchestration engine for interpreting, routing, and coordinating intelligence across systems  
+- **Kinetru Runtime** — live signal ingestion and delivery layer  
+- **Kinetru** — product interface for live signals, replay, and decision workflows  
 - **MemMapRu** — memory and context layer for persistent AI interaction  
 
 ---
 
-## System View
+## System Architecture
 
-Research → Kāla → Product Interfaces
+The system is designed as two distinct intelligence paths:
 
-- Research generates signals, models, and interaction patterns  
-- Kāla determines how intelligence is interpreted and applied  
-- Products expose this through usable interfaces  
+### Live Intelligence
+
+Ruru Quantitative Research  
+↓  
+Kinetru Runtime  
+↓  
+Kinetru (Live / Replay)  
+
+### Interpretive Intelligence
+
+Historical / Session Data  
+↓  
+Kāla  
+↓  
+Kinetru (Report / Analysis)  
+
+MemMapRu operates as a shared memory layer across both paths.
 
 ---
 
 ## Public Repositories
 
-- **rurusystems** — company architecture and system design  
-- **kala-engine** — orchestration layer (routing + decision logic)  
-- **kinetru** — quantitative intelligence interface  
-- **kinetru-runtime** — backend system delivering structured outputs  
+- **rurusystems** — system architecture and design  
+- **kala-engine** — orchestration layer (interpretation, routing, coordination)  
+- **kinetru-runtime** — live signal ingestion and delivery  
+- **kinetru** — product interface for signals and workflows  
 - **memmapru** — memory system for persistent AI interaction  
 
 ---
@@ -48,13 +63,13 @@ Research → Kāla → Product Interfaces
 
 ## Code Access
 
-A significant portion of core systems is maintained in private repositories.
+Core system implementations are partially maintained in private repositories.
 
-Public repositories are used to expose:
-- system architecture  
+Public repositories expose:
+- architecture  
+- system design  
 - product structure  
 - selected implementations  
-- deployment surfaces  
 
 ---
 
