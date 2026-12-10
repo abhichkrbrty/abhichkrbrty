@@ -1,75 +1,87 @@
-# Editorial handoff for the website workstream
+# Research-vision handoff for the website workstream
 
-[Profile narrative](../README.md) · [Data engineering](data-engineering.md) · [Software engineering](software-engineering.md) · [Quantitative research](quantitative-research.md)
+**Local review edition · publication requires explicit owner approval.**
 
-This is a story and evidence brief for the separate website workstream, not a request to change its routes or deployments. The GitHub revision did not modify website repositories. Reuse the progression and facts below in a website-appropriate form rather than copying the documentation verbatim. Do not link unfinished routes from GitHub.
+[Proposed profile](../README.md) · [Comparative assessment](research-context.md)
 
-## The professional narrative
+<a id="ebisru-the-data-had-to-be-trustworthy-first"></a>
+<a id="editorial-handoff-for-the-website-workstream"></a>
+<a id="exact-metric-boundaries"></a>
+<a id="kalru-and-ruru-build-the-application-around-inference"></a>
+<a id="memmapru-continuity-needs-a-lifecycle"></a>
+<a id="quantitative-research-increase-the-strength-of-the-question"></a>
+<a id="the-professional-narrative"></a>
+<a id="visual-assets-and-recommendations"></a>
+<a id="writing-and-publication-rules"></a>
 
-Abhi Chakraborty is an experienced hands-on engineer with more than a decade across software and engineering, current enterprise data-engineering work in insurance, and an MS in Applied Data Science from Syracuse University, completed in 2025. His work connects reliable data, persistent application state, computation, model evaluation, and usable interfaces.
+## Correct the center of the story
 
-The story is an expansion of an engineering practice, not three unrelated identities. Enterprise software and full-stack work lead naturally into data infrastructure; applied statistics and independent research add a rigorous way to evaluate intelligent systems. Lead with what he built and the decisions he owned. Avoid founder/CEO positioning and employer-specific details or metrics.
+The prior GitHub revisions made supporting infrastructure the identity of the work. Lead instead with the question, the independent idea, the system/experiment built to test it, the finding, and its significance. Infrastructure belongs underneath that sequence.
 
-## EbisRu: the data had to be trustworthy first
+Proposed identity: **independent systems builder and applied researcher**. The connecting concern is how software observes an environment, retains useful state, combines expertise, and supports a decision. Professional software/data experience and graduate education establish credibility near the background section; they should not replace the opening idea.
 
-**Problem:** price candles discard event order, quote changes, and decision conditions. High-resolution research needs a dependable historical record before a model result can mean much.
+This handoff is for local editorial coordination. It does not approve website production publication, and no website repository or deployment was modified by the GitHub review.
 
-**Engineering:** frozen archive identities; actual byte/hash/gzip validation; bounded Python/Arrow/Parquet processing; explicit instrument/session partitions; separate features and future outcomes; completion journals and restart-safe acceptance. Explain one concrete edge case, such as an invalid newest quote remaining invalid instead of being replaced with stale valid state.
+## EbisRu: a complete quantitative inquiry
 
-**Significance:** bounded memory makes large backfills manageable; completion semantics make interrupted work recoverable; provenance and temporal contracts make downstream conclusions auditable. These transfer to enterprise ingestion, reconciliation, historical backfills, and research platforms.
+The objective is an independent quantitative research and systematic-trading environment capable of discovering predictive information and assessing whether it supports executable decisions after costs and risk.
 
-### Exact metric boundaries
+Tell the progression: conventional strategy controls and evaluation → statistical state discovery → conditional/information tests → ordered patterns and temporal modeling → microstructure → recurrent internal state and possible futures → execution-aware assessment. Explain why a recurring regime or visually persuasive pattern does not automatically identify a useful decision.
 
-| Population | Safe statement | Interpretation |
-| --- | --- | --- |
-| One archive recovery/conversion/validation run | 464,013,890 reported events; 108 payloads; 54 recovered sessions; six existing sessions reused | A 60-date detailed corpus, not 60 newly downloaded sessions |
-| Same run | 11,641,136,204 compressed bytes; 157.6741169 minutes; observed peak process-tree RSS 871,366,656 bytes | Approximately 11.64 decimal GB, 158 minutes, and 0.871 decimal GB; observed sampling, serial work, not Spark or a distributed benchmark |
-| Separate retained minute corpus | 1,643,940 observations; 4,230 instrument-session partitions; 2,115 dates | A separate metadata count; do not attach the recovery time or memory benchmark to it |
+The accomplishment is the functioning research-to-execution environment and the specific hypotheses it tested. Its large data system enabled the inquiry. The 464-million-event recovery belongs in the data case study, not the project headline. Keep that run separate from the 1,643,940-row minute corpus; the original benchmark ledger remains canonical.
 
-Use [the benchmark ledger](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/benchmarks.md) as the canonical numerical source. Do not merge the minute corpus with the recovery run or an earlier recent-minute snapshot.
+Context: market-microstructure research, financial representation learning, overfitting/selection literature, and established trading engines. See the local EbisRu `docs/research-context.md` for primary references. No platform or model superiority benchmark exists.
 
-## KalRu and Ruru: build the application around inference
+## Trishul: artificial market understanding as a research objective
 
-**Problem:** an AI product needs identity, task execution, durable state, context, inference capacity, and a dependable response lifecycle. A model API alone supplies none of those application guarantees.
+Give Trishul a prominent identity. Its question is whether an observer can learn an internal representation of evolving market behavior through chronological observation and experience: state, memory, perception, developing formations, uncertainty, and possible future paths.
 
-**Design:** product adapters and expert/skill composition organize generic execution; Ruru also has specialized product services. The Python/FastAPI runtime coordinates work. PostgreSQL owns durable requests, conversations, and structured context; Redis coordinates bounded work. Deterministic domain computation produces authoritative artifacts before language rendering. Inference providers and independently managed vLLM serving have their own boundary.
+Do not reduce the project to a GRU. The sequence and later native models are implementations used to test that larger idea. Explain the progression through statistical expectations, recurrent representations, trajectories/scenarios, observation/perception changes, and retention/access interventions.
 
-**Application:** Ruru demonstrates the complete path across a React/Next.js interface, trusted server-side identity, backend services, persistent conversation/context, generation, and delivery. Completion is persisted before a terminal success event. Semantic SSE is a response contract; do not promise token-by-token provider streaming or automatic event resume.
+The perception inquiry grew from repeated observation of developing price structure and the question of whether a machine could acquire concepts without a fixed human formation vocabulary. Chart-image research and time-series representation learning provide context; a rendered chart adds no information to its source, so matched encoding/normalization/objective controls are essential.
 
-**Significance:** applications can reuse execution and state facilities while retaining product-specific behavior. The work demonstrates backend/full-stack architecture, API contracts, security boundaries, GPU service integration, and decisions about retries, authority, and failure. Historical qualification is not a statement of current public availability.
+The meaningful result is the separation between abilities. Internal state/history were represented. A later retention intervention improved historical reconstruction relative to its prediction-trained reference, while its tested future-prediction combination did not advance. Stronger controls weakened some earlier apparent gains. This narrows candidate hypotheses rather than proves that all learned market representations fail.
 
-Canonical sources: [architecture](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/architecture.md), [Ruru case study](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/case-studies/ruru.md), [decisions](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/engineering-decisions.md), and [implementation status](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/implementation-status.md). These detailed documents were preserved.
+Context: World Models, PlaNet/Dreamer, predictive representation learning, and recurrent probabilistic forecasting. Distinguish observational markets from action-conditioned controlled environments. No equivalent actor/critic training, latent simulator qualification, or shared benchmark is established.
 
-## MemMapRu: continuity needs a lifecycle
+The candidate public graphic is a qualitative findings map. Exact market-derived aggregate plots remain in a separate local review annex with redistribution unresolved; they are not cleared by this handoff. No raw market traces, fitted parameters, or private feature/strategy recipes are supplied.
 
-Start with the distinction between a transcript, a candidate memory, active context, and model parameters. The original proposal explored local capture and user controls. Later committed browser-extension work implemented turn persistence, separate selection/context state, on-send context insertion, and browser-local extraction with fallback.
+## KalRu: architecture for composing intelligence
 
-Connect this to the broader design concern in KalRu/Ruru: identity-scoped structured context with provenance, corrections, candidate authority, and bounded post-response learning. **Do not imply direct code migration or extension-to-runtime integration.** They are separate implementations. The extension has historical local development notes, not a current supported release/service qualification; some initial selection is automatic. Browser-local inference can still require downloads and supported hardware.
+Lead with the separation and coordination of product intent, experts, skills, reasoning preparation, knowledge, memory, learning, inference, workflows, and evaluation. The original goal was reusable intelligence across products. Automatic compounding or autonomous transfer is a vision, not a measured capability.
 
-Use [the memory story](https://github.com/abhichkrbrty/Memmapru/blob/main/docs/memory-engineering.md) and [status ledger](https://github.com/abhichkrbrty/Memmapru/blob/main/docs/implementation-status.md). The original research archive remains historical.
+The working contribution is the product/expert/skill composition and explicit authority model demonstrated through Ruru. Deterministic computation, personal statements, inferred candidates, and generated wording have different owners. Replaceable model inference supports the architecture without defining it.
 
-## Quantitative research: increase the strength of the question
+LangChain/LangGraph, Semantic Kernel, AutoGen, and LlamaIndex support many related principles. Do not suggest they force all intelligence into a model. Explain KalRu's independent choices and the costs of a custom core; no better cost, reliability, speed, or intelligence score is established. FastAPI/PostgreSQL/Redis/SSE belong in the implementation layer.
 
-Present a progression: trustworthy observations → causal features → statistical references → temporal/recurrent models → interventions → execution-aware assessment. Explain why activity, latent state, uncertainty, direction, and executable opportunity are different objectives.
+## MemMapRu: continuity and governed memory
 
-Trishul's sequence model uses a GRU state with multi-horizon distribution heads. Later native work separates recurrent encoding from an autoregressive path decoder. Early empirical/hybrid scenarios are a different family. A reset experiment can show memory use; a matched strong-control comparison asks whether that memory adds useful future information.
+The founding hypothesis is an observable user-governed memory layer outside the model, including selection/rejection/correction as meaningful operations. The browser prototype makes that question tangible; it is not the whole identity.
 
-The substantive result is the research process and its discrimination between explanations. Nontrivial history/state representation was supported, while qualified directional alpha and economic advantage were not established. Some apparent gains weakened under stronger controls; some practical hypotheses were rejected and others remained inconclusive. Chronological later dates were partly historically exposed, and date dependence limits effective sample size. Eight additional capture dates are ready; their economic comparison is unscored and the related execution work paused.
+Separate history, context windows, retrieval, persistent memory, and weight training. Explain local candidate/state/application mechanisms and the related structured-context work in KalRu/Ruru. The core adapter, extension, and Ruru Personal Map are separate implementations, not a verified migration or combined deployed memory service.
 
-Use [Trishul's case study](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/case-studies/trishul.md) for architecture and interventions. Explain calibration through coverage and interval width, not a claim that uncertainty predicts direction. Do not create a P&L story from descriptive state learning.
+Context: RAG, MemGPT, Generative Agents, Mem0, and namespaced application memory. No controlled trust/recall/personalization advantage is established. Initial default selection limits a universal explicit-consent claim. Local extraction does not mean selected context never reaches the chat provider.
 
-## Visual assets and recommendations
+## Ruru: the intelligence architecture becomes an application
 
-- [EbisRu recovery light](https://raw.githubusercontent.com/abhichkrbrty/EbisRu/main/assets/archive-recovery-light.svg) / [dark](https://raw.githubusercontent.com/abhichkrbrty/EbisRu/main/assets/archive-recovery-dark.svg): engineering measurements with a caption defining the run.
-- [KalRu overview light](https://raw.githubusercontent.com/abhichkrbrty/Kala-Engine/main/assets/architecture/system-light.svg) / [dark](https://raw.githubusercontent.com/abhichkrbrty/Kala-Engine/main/assets/architecture/system-dark.svg): full application/runtime/inference overview; useful as a detailed preview with a simpler first-screen explanation.
-- Mermaid sources embedded in the three specialization pages: causal feature/outcome separation, application request path, and research lifecycle. Additional model diagrams are in the Trishul case study; memory diagrams are in MemMapRu. Adapt these to the website's design system without adding unimplemented integration arrows.
-- Use an experiment-design or qualitative findings visual for Trishul. No private market-derived score table, licensed chart, raw observation, or fitted parameter is cleared for reuse by this handoff. The public synthetic evaluator may illustrate general arithmetic only when labeled synthetic.
-- Older KinetRu/MemMapRu ecosystem pictures are historical generic views; do not use them as current deployment diagrams. No new product screenshots were fabricated. Existing historical research charts require separate rights/provenance review before reuse.
+Explain specialized computation + personal continuity + generative language. The domain is astrology; the engineering story is encoded domain evidence, bounded claims, source authority, and an application that can retain corrections and explain its response inputs.
 
-## Writing and publication rules
+A valuable development lesson was the gap between internal lineage and human-reviewable explanation. Do not imply that deterministic implementation scientifically validates domain predictions or that every explanation/release gate is complete. The full-stack path demonstrates translation of an idea into software, with qualification at its recorded scope.
 
-Write in a professional first-person voice. Introduce each project through the problem, then explain one or two hard decisions, results, and significance. Define specialized terms before relying on them. Use diagrams to explain relationships, captions to define scope, and tables only for real comparisons. Consolidate limitations without burying them or interrupting every accomplishment.
+## KinetRu: investigate the analysis interactively
 
-Never copy private source, prompts, selection heuristics, domain rules, research parameters, market data, credentials, infrastructure endpoints, employer information, or business strategy. Public reference examples are independently written demonstrations, not production source. Do not claim current deployment, untouched out-of-sample qualification, profitable execution, or uniform application authorization without evidence.
+The original purpose is an expert-driven market-intelligence, replay, and evaluation environment. Replay inspects a development; reports evaluate a population/horizon. The application connects those meanings to session selection, events, charts, and backend state.
 
-The profile contact is [LinkedIn: abhi-chakraborty](https://www.linkedin.com/in/abhi-chakraborty/). An older public website source used a different, unhyphenated path; review that discrepancy in the website workstream rather than propagating it. No new website route was assumed complete by this GitHub revision.
+KinetRu predates current EbisRu and was connected to an earlier research backend. Show complementary roles and lineage without an invented current EbisRu feed. Interactive inspection is implemented; signal quality, trading profitability, productivity, and comparative usability remain unmeasured.
+
+## Visual and writing standards
+
+Use the research-ecosystem, intelligence-composition, Trishul-findings, memory-lifecycle, and research-workspace SVG designs from this review as source-based illustrations. They contain no fake market curves. Dashed relationships denote related vision/lineage, not qualified deployed integration. Preserve captions and light/dark contrast.
+
+Write naturally in first person. Establish the project purpose before its mechanism. Introduce a result through the question it answers. Explain a negative finding as a constraint on a specified hypothesis. Distinguish independent design from novelty and potential benefit from a demonstrated comparison. Avoid inventor/celebrity analogies, unsupported cognition, leaderboards across incompatible experiments, and claims of first/best/state of the art.
+
+## Approval and publication boundary
+
+The owner must review the actual GitHub presentation before publication. This local handoff does not authorize a push, public preview deployment, production website release, model fit, market-data acquisition, broker action, or redistribution of restricted plots. Private source, prompts, parameters, personal/employer information, infrastructure endpoints, and confidential strategy remain excluded.
+
+Use the review package's comparative references and claim ledger when adapting the narrative. The public GitHub URLs retain their current published edition until an explicitly approved publication step.

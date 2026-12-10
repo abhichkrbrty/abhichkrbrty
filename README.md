@@ -1,98 +1,102 @@
 # Abhi Chakraborty
 
-**Software Engineering · Data Platforms · AI Systems · Quantitative Research**
+**Independent systems builder & applied researcher**
 
-I’ve spent more than a decade building and integrating software systems. Today I work in enterprise data engineering in insurance, and I completed my **MS in Applied Data Science at Syracuse University in 2025**. My independent work brings that software background together with data infrastructure, intelligent applications, and quantitative research.
+I investigate how software can learn from an evolving environment, retain what matters, and turn computation into useful decisions. My work spans two connected questions: **can an artificial system develop an internal model of market behavior—and how should intelligent applications combine specialized knowledge, memory, reasoning, and language?**
 
-I’m interested in the complete path from an incoming observation to something a person can use. That means understanding the data, designing the state and APIs around it, deciding where a model belongs, and handling the failures between those pieces. My projects let me follow that path across the application interface, backend, persistence, computation, and infrastructure.
-
-**Explore by specialization:** [Data Engineering & Data Platforms](docs/data-engineering.md) · [Software Architecture & AI Systems](docs/software-engineering.md) · [Quantitative Research & Trading Engineering](docs/quantitative-research.md)
-
-## What I build and research
-
-A recurring question connects my work: **what has to be true before a system can make a useful decision?** In a data pipeline, that starts with knowing whether an observation is complete and available at the right time. In an AI application, it includes knowing who is asking, which context belongs to them, and whether the result was actually saved. In quantitative research, it means testing whether a model adds information beyond a simpler explanation.
-
-I’ve built systems to investigate each part of that question. The projects below are different applications of the same approach: make the information flow explicit, preserve the state that matters, and test the boundaries where a plausible result can become an unreliable one.
-
-<a id="selected-engineering-evidence"></a>
-
-## Selected engineering projects
-
-### EbisRu — building the data foundation for quantitative research
-
-A price candle compresses a period of trading into a few numbers. It leaves out much of the sequence: which quote preceded a trade, how the spread changed, whether an observation was stale, and how much movement remained when a decision could have been made. I built **EbisRu**, a financial data and research system, to work with that richer history.
-
-The modeling questions came with a substantial data-engineering problem. Historical archives had to be recovered, decoded, aligned, and turned into repeatable session datasets within a bounded memory budget. I separated retrieval integrity, event construction, causal features, future outcomes, and partition completion so that a failed stage could be investigated or resumed without treating partial work as finished.
-
-One completed recovery processed **464,013,890 reported trade and quote records** from **108 compressed payloads across 54 recovered sessions** in approximately **158 minutes**, with **0.871 GB observed peak process-tree RSS**. The useful result was a research corpus with checked source identity, controlled resource use, and restart behavior I could inspect.
+I develop the ideas through complete systems: quantitative experiments with an execution boundary, reusable intelligence components, and applications through which people can inspect and use the results.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abhichkrbrty/EbisRu/main/assets/archive-recovery-dark.svg">
-  <img alt="EbisRu archive-recovery metrics: 108 payloads, 54 recovered sessions, approximately 158 minutes and 0.871 GB observed peak process-tree RSS" src="https://raw.githubusercontent.com/abhichkrbrty/EbisRu/main/assets/archive-recovery-light.svg">
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/research-ecosystem-compact-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/research-ecosystem-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/research-ecosystem-dark.svg">
+  <img alt="Two research programs: EbisRu and Trishul study market behavior; KalRu, MemMapRu and Ruru investigate modular and persistent intelligence. KinetRu brings financial analysis into an interactive workspace." src="assets/research-ecosystem-light.svg">
 </picture>
 
-*The recovery worked session by session, validating completion before retiring staging data. The time and memory measurements belong to this run.*
-
-These are the same concerns that make enterprise backfills difficult: source reconciliation, stable partition identity, bounded processing, and recovery after interruption. [Read the data-engineering story](docs/data-engineering.md) or inspect the [measurement details](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/benchmarks.md).
-
-### KalRu and Ruru — engineering the application around the model
-
-An intelligent application has to do useful work between model calls. It needs an authenticated application boundary, a way to route tasks, persistent conversations, relevant context, dependable execution, and a response contract the interface can recover from. I built **KalRu** as a modular Python/FastAPI runtime to manage those responsibilities together.
-
-Product adapters translate application operations into expert workflows and smaller skills. Reasoning prepares the context for inference. PostgreSQL holds durable application state, Redis coordinates bounded work, and a separate inference layer connects to independently managed model serving. Deterministic domain computation produces inspectable source artifacts before a language model turns them into a response.
-
-**Ruru** is the conversational reference application that brings this architecture together. Its React/Next.js interface calls a trusted server-side boundary, which resolves identity before invoking the backend. The backend manages profile readiness, canonical conversations, request identity, context, rendering, and persistence. A completed response is saved before the interface receives its terminal success event.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abhichkrbrty/Kala-Engine/main/assets/architecture/system-dark.svg">
-  <img alt="KalRu architecture separating application identity, generic and Ruru-specific execution, deterministic computation, persistent context, and independent inference" src="https://raw.githubusercontent.com/abhichkrbrty/Kala-Engine/main/assets/architecture/system-light.svg">
-</picture>
-
-*KalRu separates responsibilities inside a modular runtime and places GPU inference behind its own service boundary. Ruru uses specialized product services alongside the reusable platform facilities.*
-
-Working across this stack made the tradeoffs concrete. A retry needs durable identity so it does not create another generation. A model provider needs independent capacity and failure policy. A generated answer needs a different authority from a deterministic fact. Those decisions are relevant to AI-native SaaS, enterprise assistants, backend platforms, and workflow automation. [Explore the software-engineering story](docs/software-engineering.md), the [Ruru case study](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/case-studies/ruru.md), or the [runnable public reference](https://github.com/abhichkrbrty/Kala-Engine/tree/main/examples/reference_runtime).
-
-### MemMapRu — making continuity an application responsibility
-
-The memory work began with a practical problem: a long conversation can contain useful preferences and corrections without making them easy to retain, inspect, or apply later. **MemMapRu** explored that problem through a browser-extension prototype with conversation capture, local storage, memory/context selection, and a visible context block in the next message. Later experiments added browser-local model extraction with a rule-based fallback.
-
-The broader lesson was to give retained context its own lifecycle. In KalRu and Ruru, conversation history, structured personal context, inferred candidates, and deterministic sources occupy separate channels. They can be scoped, selected, corrected, and traced rather than quietly blended into a prompt. [Read the memory research and its connection to the runtime](https://github.com/abhichkrbrty/Memmapru).
-
-### KinetRu — turning backend data into a usable workspace
-
-**KinetRu** explores the application side of financial systems: chart workspaces, historical replay, day selection, report views, and server-side data integration. The later Next.js/TypeScript implementation uses same-origin API proxies, selected Clerk access checks, and HTTP polling for the live workspace. It made chart state, loading behavior, identity, and backend contracts part of one application problem. [Read the application case study](https://github.com/abhichkrbrty/Kinetru/blob/main/docs/full-stack-architecture.md).
-
-## Engineering achievements in context
-
-- **Archive recovery:** 108 payloads and 54 recovered sessions were checked using actual byte counts, SHA-256 digests, and full gzip reads. This established what the pipeline had received before research depended on it.
-- **Bounded processing:** the 464-million-record run completed in approximately 158 minutes with 0.871 GB observed peak process-tree RSS. Serial session work and staging retirement kept resource use tied to the work in progress.
-- **A separate minute corpus:** a metadata audit counted **1,643,940 observations in 4,230 instrument-session partitions across 2,115 dates**. This is a different dataset; it does not inherit the recovery run’s time or memory measurements.
-- **Executable public contracts:** EbisRu’s synthetic pipeline/evaluator has 23 tests; KalRu’s reference runtime has 18. They exercise temporal support, isolation, replay, concurrency, and failure behavior without requiring private services or licensed data.
-
-## Explore my work by specialization
+*The financial program investigates market behavior; the intelligent-application program investigates composition and continuity.*
 
 <a id="choose-your-engineering-track"></a>
-
-**[Data Engineering & Data Platforms](docs/data-engineering.md)** follows the construction of a trustworthy dataset: ingestion, archive recovery, integrity, temporal alignment, partitioned storage, and restart safety. It connects the EbisRu implementation to enterprise data-platform work.
-
-**[Software Architecture & AI Systems](docs/software-engineering.md)** follows an application request across identity, orchestration, context, persistence, inference, and delivery. It explains the KalRu/Ruru design and supporting MemMapRu and KinetRu work.
-
-**[Quantitative Research & Trading Engineering](docs/quantitative-research.md)** follows the research from causal observations and statistical controls to recurrent state, uncertainty, and execution-aware evaluation.
-
-## Research and technical writing
-
-With the data foundation in place, I investigated a harder question: what can a learned representation tell us that strong existing controls do not already explain? **Trishul**, a series of EbisRu market-state experiments, studies recurrent memory, latent trajectories, probabilistic forecasts, and alternative future paths.
-
-The research separates learning market activity, retaining history, estimating uncertainty, predicting direction, and finding an executable opportunity. Some experiments showed meaningful state and history representation; the comparisons did not establish qualified directional alpha. The results are useful because they identify what was learned and which stronger claim the evidence could not support.
-
-Start with [the quantitative research narrative](docs/quantitative-research.md) and [Trishul’s model and experiment story](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/case-studies/trishul.md). For software decisions, read [why KalRu separates computation, orchestration, state, and inference](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/engineering-decisions.md). Earlier academic and learning work remains available in the [complete project index](docs/project-index.md).
-
+<a id="ebisru--building-the-data-foundation-for-quantitative-research"></a>
+<a id="engineering-achievements-in-context"></a>
+<a id="explore-my-work-by-specialization"></a>
 <a id="how-to-read-this-portfolio"></a>
+<a id="kalru-and-ruru--engineering-the-application-around-the-model"></a>
+<a id="kinetru--turning-backend-data-into-a-usable-workspace"></a>
+<a id="memmapru--making-continuity-an-application-responsibility"></a>
+<a id="professional-background-and-contact"></a>
+<a id="research-and-technical-writing"></a>
+<a id="selected-engineering-evidence"></a>
+<a id="selected-engineering-projects"></a>
+<a id="what-i-build-and-research"></a>
 
-## Professional background and contact
+## EbisRu — from market observations to systematic decisions
 
-My background spans enterprise software development, solution engineering, full-stack applications, and current data-engineering work in insurance. Graduate study strengthened the statistical and modeling side of that work; my independent projects give me room to design and integrate the full system around it.
+**Can predictive information be found, tested, and carried through to an executable decision?**
 
-[Connect on LinkedIn](https://www.linkedin.com/in/abhi-chakraborty/) · [GitHub repositories](https://github.com/abhichkrbrty?tab=repositories)
+EbisRu is my quantitative research and systematic-trading environment. I began with established strategy controls and reproducible evaluation, then investigated recurring market states, conditional behavior, temporal patterns, order flow, neural forecasts, and the costs of acting on a prediction.
 
-The public repositories contain selected architecture, case studies, and independently written demonstrations. Larger implementations remain private. Detailed measurements and implementation status are retained in the project documents; employer information, restricted observations, private algorithms, and credentials are excluded. EbisRu is independent personal research. Historical qualification is distinguished from current deployment, and research results are distinguished from trading performance.
+The work changed the questions I asked. Stable market regimes could be identified without producing an incremental trading advantage. Richer data could preserve information without making a predictor better. That progression led toward learned internal state and the Trishul research program, rather than an endless search for favorable backtests.
+
+**Built:** an engine-independent path across market observations, causal representations, statistical and neural experiments, risk decisions, and PAPER execution contracts. The large historical-data system supports this research; its processing benchmarks live in the data case study.
+
+[Research program](https://github.com/abhichkrbrty/EbisRu) · [Quantitative methodology](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/quantitative-research.md) · [Research-to-execution architecture](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/trading-infrastructure.md)
+
+## Trishul — investigating artificial market understanding
+
+**What would it mean for a system to perceive a developing market, remember its history, and imagine more than one possible future?**
+
+Trishul is a distinct research program within EbisRu. It moves beyond choosing a fixed indicator set toward learning a persistent internal representation from chronological observations. I built statistical expectation models, recurrent observational learners, trajectory and scenario experiments, and interventions on perception, memory, and access to history.
+
+<picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/trishul-findings-compact-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/trishul-findings-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/trishul-findings-dark.svg">
+  <img alt="Trishul findings distinguish represented market state, retained history, probabilistic futures, and the unresolved step to useful incremental prediction" src="assets/trishul-findings-light.svg">
+</picture>
+
+*The experiments exposed a gap between learning a state, retaining history, and adding predictive information.*
+
+**Established:** nontrivial market-state/history representation and an experimentally observable distinction between retaining information and using it to predict. The work has not established qualified directional alpha. That finding narrows the research problem: which information, representation, and learning objective could add something beyond strong current-state controls?
+
+[Trishul research identity](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/trishul.md) · [Models, experiments & findings](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/case-studies/trishul.md)
+
+## KalRu — an architecture for composing intelligence
+
+**How can an application combine expertise, computation, memory, and language without giving a single model responsibility for all of them?**
+
+I designed KalRu around independently managed responsibilities. Product adapters express intent; experts compose atomic skills; reasoning prepares context and execution choices; knowledge, memory, and learning retain different kinds of information. Inference supplies replaceable model capabilities, while workflows and evaluation make the composition inspectable.
+
+<picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/intelligence-composition-compact-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/intelligence-composition-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/intelligence-composition-dark.svg">
+  <img alt="KalRu coordinates product intent, expert and skill execution, knowledge, memory, learning, reasoning and replaceable inference; deterministic sources retain their own authority" src="assets/intelligence-composition-light.svg">
+</picture>
+
+*Specialized computation, retained context, and language can evolve through separate contracts.*
+
+**Built:** reusable execution interfaces and a domain-backed application in which deterministic computation, persistent personal context, and generative language work together. Ruru translates that architecture into an end-to-end conversational product; its operational machinery supports the idea rather than defining it.
+
+[KalRu architecture and vision](https://github.com/abhichkrbrty/Kala-Engine) · [Framework comparison](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/research-context.md) · [Ruru case study](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/case-studies/ruru.md)
+
+## Continuity and interaction
+
+**[MemMapRu](https://github.com/abhichkrbrty/Memmapru)** asks how meaningful memory can remain observable, selectable, and correctable outside a model. Its prototypes make that question tangible; the related KalRu/Ruru work develops structured context within an authenticated application.
+
+**[Ruru](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/case-studies/ruru.md)** investigates a specialized intelligence application: computed domain evidence and remembered personal context inform a conversation, with separate authority for each source.
+
+**[KinetRu](https://github.com/abhichkrbrty/Kinetru)** brings financial research into an interactive environment for inspecting sessions, replaying developments, and examining analytical reports. It explores how a research result becomes something a person can investigate.
+
+## Explore the work
+
+[Quantitative Research & Trading Engineering](docs/quantitative-research.md) · [Software Architecture & AI Systems](docs/software-engineering.md) · [Data Engineering & Data Platforms](docs/data-engineering.md)
+
+For comparative context, start with [the research and industry assessment](docs/research-context.md). The [complete project index](docs/project-index.md) retains supporting academic and historical work.
+
+## Professional background
+
+My independent work builds on 10+ years across software engineering, solution engineering, full-stack systems, and enterprise data engineering, including current work in insurance. I completed my **MS in Applied Data Science at Syracuse University in 2025**.
+
+[LinkedIn](https://www.linkedin.com/in/abhi-chakraborty/) · [GitHub repositories](https://github.com/abhichkrbrty?tab=repositories)
+
+These repositories present selected architecture, research findings, and independently written public demonstrations. Private implementations and restricted research remain excluded. Original project decisions are distinguished from scientific novelty, potential benefits from measured results, and research accomplishments from trading performance or current production availability.

@@ -1,114 +1,110 @@
 # Quantitative research & trading engineering
 
-[Profile](../README.md) · [Data platforms](data-engineering.md) · [Software systems](software-engineering.md)
+**From observing a market to testing whether a decision has value.**
 
-My quantitative work asks how much can be learned about a market from the observations available at a decision, and how to tell whether that learning is useful. **EbisRu** is the data, modeling, and execution foundation for that work. **Trishul** is a series of observational-model experiments within it, exploring recurrent history, latent market state, and probabilistic futures.
+[Profile](../README.md) · [Data platforms](data-engineering.md) · [Intelligent systems](software-engineering.md)
 
-The work combines software and statistics. A model comparison depends on the timeline that produced its inputs, the population on which it was fitted, the reference it is compared with, and the assumptions used to turn a forecast into a decision. I built infrastructure to make those dependencies explicit, then used it to investigate a sequence of increasingly demanding questions.
+My quantitative research asks two connected questions. Does the market reveal information about its possible future development? If so, can that information support a decision after the conditions of execution are included?
 
-## First, establish the observation
+I built **EbisRu** to investigate that complete problem rather than stop at a forecasting model. **Trishul** is the more ambitious representation-learning program within it: an investigation into whether a system can develop internal market state through observation and experience. **KinetRu** explores the human-facing side—how a researcher can inspect a session and understand an analytical output.
 
-The data problem came before the model problem. Price bars are useful summaries, but high-resolution questions also need trade/quote ordering, freshness, displayed spread, and observation support. An apparent signal can be created by joining a trade to a quote from the future or by carrying stale state across a gap.
-
-EbisRu’s historical work separates normalized observations, past-only features, and supported future outcomes. Exchange-session boundaries and early closes are explicit. A missing path stays unsupported rather than becoming a zero-return example. The archive recovery and separate minute corpus described in the [data-engineering story](data-engineering.md) supplied this foundation.
-
-This is market microstructure at the level the retained source can support: best quotes, trades, displayed touch state, activity, and qualified pressure proxies. The distinction between an observed quote and an executable order book remains important throughout the research.
-
-## Ask several different questions of the same market
-
-A model may learn that a period is active, volatile, or persistent. That can improve its forecast of the size or distribution of future movement. It does not necessarily tell the model which direction price will move.
-
-A useful market-state representation is another objective. It may retain history or organize recurring behavior into a compact state. That representation becomes interesting for prediction only if a matched assessment shows information beyond the current observations and a strong reference.
-
-Uncertainty estimation asks whether the forecast distribution describes the range of possible outcomes. Directional prediction asks which side is more likely. Execution asks whether enough favorable movement remains after the decision can be acted on, with spreads, delay, and liquidity constraints. I evaluate these questions separately so that success on one does not silently become a claim about another.
-
-## Build controls before assigning value to complexity
-
-The statistical work includes constants, persistence and momentum controls, regularized regression/logistic models, and clustering, mixture, and hidden Markov state models. A recurring state or a stable transition pattern is a descriptive result. The next question is whether it adds future-outcome information beyond simple causal inputs.
-
-Strong dynamic-state and clock controls became particularly important. Slowly changing or overlapping market summaries can be forecast surprisingly well by persistence. A recurrent model can also encode activity, volatility, or time of day. Without a reference that already sees those explanations, a score gain can overstate what the learned representation contributes.
-
-I therefore compare methods on matched supported keys and preserve the target-specific population. A method does not get a favorable comparison by silently dropping difficult rows or by being scored on different outcomes. Common readout classes and explicit capacity controls help separate a representation’s information from a more powerful evaluator.
-
-```mermaid
-flowchart TB
-    A[Trustworthy sources and causal observations] --> B[Freeze populations, targets and exposure]
-    B --> C[Earlier fits and calibration]
-    C --> D[Statistical controls and learned models]
-    D --> E[Matched later-date assessment]
-    E --> F[Uncertainty, dependence and practical effect]
-    F --> G[Delay, remaining movement and execution constraints]
-    G --> H[Retain, reject or leave inconclusive]
-```
-
-*The research advances through separate questions. A completed fit, a better statistical score, and an economically useful decision are different milestones.*
-
-## Chronology is necessary, but the research history matters too
-
-Training-only transformations and earlier fitting/calibration keep later information out of model preparation. Session boundaries prevent fictitious overnight sequences. Purging and horizon-support rules address overlapping feature and outcome windows. Future-suffix mutation and independent inference readers test whether the implementation respects the information boundary.
-
-A chronological label alone cannot restore an untouched test set. Several retained dates had already been examined during development, so their later-date results remain exposed development evidence. That history affects how strongly I can interpret a result, even if the code’s train/evaluation split is chronologically correct.
-
-The unit of uncertainty matters as well. Dense nearby observations and correlated instruments share information. Paired date/session comparisons and cluster-level resampling preserve more of that dependence than treating every row as an independent trial. Multiplicity and practical-effect criteria keep an exploratory family from being summarized by its most favorable member.
-
-## From temporal networks to recurrent market state
-
-Earlier completed neural work used a causal temporal convolutional encoder with multiple forecast heads. Train-only transforms, masks for unsupported targets, and independent feature-only inference made training and serving separate engineering concerns. The experiment produced some distributional improvements, with weak direction and inconsistent benefit from richer inputs.
-
-Trishul extended the question to a recurrent state. In a recurrent model, the new observation updates a compact learned summary of the preceding sequence. At a high level, that is
-
-$$
-z_t = f_	heta(z_{t-1}, x_t),
-$$
-
-where $x_t$ is the observation available at time $t$ and $z_t$ is the retained state. The research asks what this state preserves, which future quantities can be estimated from it, and how much it adds beyond a strong causal control.
-
-The implemented sequence model uses a gated recurrent encoder and probabilistic heads. Later native models add their own path decoder and sampling interface. Frozen probes, current-state comparisons, reset/snapshot tests, and direct-history/retention interventions examine the representation from different angles. The [Trishul case study](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/case-studies/trishul.md) explains these experiments and the differences among the model families.
-
-## What a memory experiment can establish
-
-A reset intervention replaces the accumulated recurrent state and asks how subsequent assessments change under the declared procedure. If an outcome changes, the model uses preceding context. That is an important property to measure, but it is only the first question.
-
-The harder test compares the history-bearing state against strong current-state inputs on the same supported population. In the retained research, latent-only reset effects could be appreciable while the incremental effect after strong controls was much smaller. History was being represented; useful new anticipation was not thereby established.
-
-Latent trajectory and probe analyses add another check. A representation can organize recurring activity and make clock or volatility accessible without discovering a new predictive mechanism. I used these diagnostics to test explanations for the state rather than assigning economic meaning to a latent coordinate from a visualization alone.
-
-## Evaluate a distribution as a distribution
-
-A forecast interval with a nominal coverage level should be assessed for actual coverage on its stated population, together with its width. A very wide interval can contain many outcomes while offering little precision. Proper distribution scores and likelihood provide additional views, with the support and units stated.
-
-Brier scores evaluate supported event probabilities; empirical CRPS evaluates scalar forecast samples; directional metrics assess sign or classification behavior. These measurements are related to the same future but reward different properties. Improved uncertainty about movement size can coexist with weak direction.
-
-The research also explored alternative future paths. Early scenario references were empirical/hybrid constructions; later native models have distinct learned path machinery. Scenarios must be evaluated for coverage, score, coherence, and support rather than treated as useful because the plotted paths look plausible. The public [synthetic evaluator](https://github.com/abhichkrbrty/EbisRu/blob/main/demo/probabilistic_evaluation.py) makes some general scoring and temporal contracts executable without publishing private predictions.
-
-## Bring the forecast back to a decision
-
-A forecast made at a time is not an instantaneous fill. Delay can consume part of the move it appeared to anticipate. Extending the original endpoint after a delay would change the question. Likewise, midpoint movement, recorded-spread diagnostics, a causally selected contract, and the best alternative found after seeing outcomes are different economic objects.
-
-I kept these distinctions in the research-to-execution boundary. EbisRu has provider-independent data/execution ports, risk and session checks, order-intent identity, journals, positions/order reconciliation, and a PAPER-constrained adapter. A separate virtual shadow runtime has local recorded replay evidence. This infrastructure gives the decision a concrete operating context while keeping research-only assessments separate from accepted execution behavior.
-
-## What I learned from the results
-
-The completed studies showed that a system can learn persistent market state and retain measurable history without adding enough stable future information to justify a stronger model or a trading claim. Some distributional and descriptive results were useful; strong controls, uncertainty, and practical-effect requirements prevented them from being promoted too far.
-
-That changed the next research question. Rather than treating more capacity as the default answer, later work examined information accessibility, observation delivery, matched cross-market context, remaining development, and economic support. Some fixed hypotheses were rejected. Others remained inconclusive because uncertainty or the supported population was insufficient.
-
-The latest retained preparation completed targeted capture on eight additional dates. The corresponding economic comparison remains unscored and the associated execution research paused. That is a data-preparation result with a clear next question, not a completed economic finding.
-
-<a id="review-path"></a>
-<a id="what-to-assess"></a>
-<a id="resume-use"></a>
-
-## Research and implementation to explore next
-
-[Trishul model and experiment story](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/case-studies/trishul.md) · [Quantitative methodology](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/quantitative-research.md) · [Machine learning](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/machine-learning.md) · [Execution architecture](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/trading-infrastructure.md) · [Synthetic examples](https://github.com/abhichkrbrty/EbisRu/tree/main/demo)
-
-The older [ruru-research](https://github.com/abhichkrbrty/ruru-research) repository contains earlier state-transition summaries and selected artifacts. Academic statistical and NLP projects in the [project index](project-index.md) provide additional background; they have different populations and evidential scope from the current EbisRu research.
-
+<a id="ask-several-different-questions-of-the-same-market"></a>
+<a id="bring-the-forecast-back-to-a-decision"></a>
+<a id="build-controls-before-assigning-value-to-complexity"></a>
+<a id="chronology-is-necessary-but-the-research-history-matters-too"></a>
+<a id="evaluate-a-distribution-as-a-distribution"></a>
+<a id="first-establish-the-observation"></a>
+<a id="from-temporal-networks-to-recurrent-market-state"></a>
+<a id="limitations-and-public-scope"></a>
+<a id="research-and-implementation-to-explore-next"></a>
 <a id="result-boundary"></a>
+<a id="resume-use"></a>
+<a id="review-path"></a>
+<a id="what-a-memory-experiment-can-establish"></a>
+<a id="what-i-learned-from-the-results"></a>
+<a id="what-to-assess"></a>
 
-## Limitations and public scope
+## Start with existing explanations
 
-The retained later-date studies do not establish independently untouched/prospective directional alpha, profitable live execution, or institutional deployment. Small dependent date populations, missing cross-instrument support, source conditions/corrections, and incomplete execution assumptions constrain interpretation. Displayed best quotes are not full-depth order books or guaranteed fills, and broad survivorship-bias elimination is not established.
+The initial EbisRu foundation reproduced conventional strategy controls and established one evaluation language for returns, costs, risk, and chronological research. The next experiments tested strategy families under periods, parameters, costs, delays, and perturbations. This supplied a reference for later complexity: a new representation should explain something the existing controls do not.
 
-Some further fitting remains source-permission gated. No new private training, market acquisition, or broker operation was run for these pages. Raw observations, fitted parameters, private strategy logic, numerical market-derived prediction/economic tables, and restricted charts remain private. The public account reports methods and qualitative decisions, supported by the [evidence map](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/evidence.md); its runnable examples use invented data.
+That priority belongs to a wider problem in quantitative finance. Repeatedly searching historical candidates can select accidental success; [research on backtest overfitting](https://carmamaths.org/resources/jon/backtest2.pdf) makes that danger explicit. My implementation uses frozen comparisons, walk-forward mechanisms, rejection records, and sensitivity checks. These are controls on the research process, not proof that all selection bias has been removed.
+
+## From recurring states to useful information
+
+The state-discovery work investigated whether a compact description of market conditions could be learned rather than assigned from a fixed vocabulary of regimes. Mixture and hidden Markov models found recurring structural state. Subsequent work asked whether stable transitions and state-conditioned behavior improved the outcomes that mattered.
+
+The stronger usefulness claims did not survive the declared gates. That result was informative: descriptive regularity and exploitable conditional information are different objects. It prompted a move toward the temporal development inside a situation, rather than treating a stable cluster label as an intelligence system.
+
+The historical morphology/pattern work similarly asked whether ordered behavior contained information beyond summary features and statistical controls. One attempted morphology run was quarantined after a protected-data access incident; it remains an implementation and process lesson, not qualified negative numerical evidence. Preserving that distinction prevents an invalid run from becoming a convenient scientific conclusion.
+
+## Why richer observations became necessary
+
+A candle preserves a summary, not the event sequence that produced it. Some questions require trade/quote timing, changing spread, quote age, displayed size, and flow. A retrospective price shape may be clear while the information needed to distinguish its continuation from a failed lookalike was unavailable at the decision point.
+
+[Market-microstructure literature](https://arxiv.org/abs/1011.6402) provides context for investigating those observations. EbisRu uses the information its sources actually support, with explicit ordering, availability, and missingness. The broader archive and temporal data work enabled the experiments; it did not itself establish predictability. The [data-engineering portfolio](data-engineering.md) explains that foundation.
+
+## Trishul: the internal-state hypothesis
+
+The original Trishul question was whether an artificial observer could retain the market's developing context and use it to form expectations about several possible futures. A learned state might represent relationships that are awkward to enumerate as fixed indicators. It might also learn only the persistence, clock, and activity already visible to a strong reference.
+
+I investigated that distinction through statistical expectation/residual models, recurrent multichannel forecasting, latent trajectories, conditional scenarios, native path prediction, and perception/history-access interventions.
+
+<picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="../assets/trishul-findings-compact-dark.svg">
+  <source media="(max-width: 640px)" srcset="../assets/trishul-findings-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/trishul-findings-dark.svg">
+  <img alt="Trishul experimental findings distinguish state, memory, future distributions, and incremental prediction" src="../assets/trishul-findings-light.svg">
+</picture>
+
+*The program measures separate capabilities. A positive result for one row is not evidence that the next row follows.*
+
+A high-level recurrent model has state
+
+$$
+z_t=f_\theta(z_{t-1},x_t),
+$$
+
+where $x_t$ is the available observation. A forecasting interface estimates a future distribution from that state and the current context. The equation describes an established recurrent construction; the research concerns the information it preserves and the outcomes it improves.
+
+### What the interventions revealed
+
+A reset or snapshot experiment asks whether preceding history changes state-dependent behavior. A frozen probe asks which past or current properties can be recovered. A strong-control comparison asks a harder question: does the learned state add information beyond an adequate description of current conditions?
+
+The experiments supported nontrivial state/history representation. In a later study, a retention-oriented objective improved historical reconstruction relative to the prediction-trained reference. The tested future-prediction combination did not advance. This is an important finding about the objectives: an encoder can become better at preserving the past without becoming better at identifying what matters next.
+
+Other comparisons investigated observation density, access to longer history, numerical/visual/geometric perception, and matched contextual explanations. Some practical hypotheses were rejected; others remained inconclusive. The scientific result is a narrowing of explanations, not a universal rejection of machine learning in markets.
+
+[Trishul's research identity](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/trishul.md) and [experiment case study](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/case-studies/trishul.md) give the model families and interventions their own space.
+
+## Imagining futures is not the same as predicting direction
+
+A system may model market activity, uncertainty, and typical trajectory shapes without identifying the sign of the next return. The early scenario references were empirical/hybrid constructions; later native models use a separate path decoder. These are different experimental families.
+
+Forecast distributions need proper scores, coverage, width, support, and appropriate endpoints. The [proper-scoring literature](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf) supplies the statistical basis. Direction and economic utility still require their own assessments. A plausible path illustration is neither a calibration test nor evidence of a trading opportunity.
+
+The [related-research assessment](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/research-context.md) compares the objectives with world models, latent dynamics, predictive representation learning, and recurrent forecasting. Trishul has not reproduced the action/reward/control results of those systems or competed on their benchmarks.
+
+## Bring the research back to a decision
+
+The value of a forecast depends on when it is available and what remains after acting. A delay consumes part of the original horizon. A midpoint move is not a fill. A favorable excursion selected after seeing the path is not a usable exit policy.
+
+EbisRu's execution foundation makes those distinctions concrete through provider-independent contracts, risk/session checks, order identity, journals, reconciliation, and a PAPER-constrained adapter. A separate shadow runtime supports recorded replay. These are mechanisms for testing a decision under explicit constraints, not evidence that the research has reached profitable live operation.
+
+KinetRu complements this with session inspection, replay, and reports from an earlier research-backend lineage. Its interface demonstrates the work of making an analytical result navigable; a direct current EbisRu integration remains unqualified. [Interactive research case study](https://github.com/abhichkrbrty/Kinetru).
+
+## What the work contributes
+
+The strongest accomplishment is a functioning environment in which an idea can be implemented, challenged, and connected to its operating assumptions. It supports financial data engineering, quantitative modeling, research tooling, and execution-aware software development as one engineering practice.
+
+The research has distinguished recurring structure from conditional usefulness, retention from anticipation, uncertainty from direction, and faster recognition from executable value. Those distinctions determine what to build next. They also make the work relevant to quantitative development and applied research roles where rejecting an attractive but unsupported explanation is part of the job.
+
+## Explore the technical record
+
+[Research methodology](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/quantitative-research.md) · [Machine learning](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/machine-learning.md) · [Findings](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/research-findings.md) · [Execution architecture](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/trading-infrastructure.md) · [Synthetic evaluator](https://github.com/abhichkrbrty/EbisRu/tree/main/demo)
+
+## Limits and remaining questions
+
+No qualified prospective directional alpha, profitable live execution, or institutional-scale operation is established. Later-date studies were partly historically exposed; dependent date populations, source support, and execution assumptions constrain the conclusions. Some further fitting is source-permission gated. Latest targeted capture preparation is complete, but the economic comparison remains unscored and related execution work paused.
+
+Public documentation reports architecture and qualitative scientific decisions. Private algorithms, fitted parameters, restricted observations, and numerical market-derived plots/tables remain outside the publication candidates. Full model reproduction requires private code and appropriate rights. The next meaningful step is a narrowly defined comparison on an appropriate confirming population, not a stronger adjective for the same result.

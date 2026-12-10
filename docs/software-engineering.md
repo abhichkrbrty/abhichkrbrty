@@ -1,113 +1,106 @@
 # Software architecture & AI systems
 
-[Profile](../README.md) · [Data platforms](data-engineering.md) · [Quantitative research](quantitative-research.md)
+**How should intelligent software divide expertise, memory, reasoning, and language?**
 
-My software-engineering background spans enterprise applications, backend integration, solution engineering, and full-stack development. In my independent work, I’ve taken responsibility for the complete application path: the interface a person interacts with, the API behind it, the state it owns, the computation it invokes, and the failures it needs to survive.
+[Profile](../README.md) · [Quantitative research](quantitative-research.md) · [Data platforms](data-engineering.md)
 
-**KalRu** grew out of that kind of integration problem. An AI-native application needs a model, but it also needs a dependable way to decide what work to perform, which context to use, who owns the result, and what the client should see if a dependency fails. I separated those concerns into a modular Python/FastAPI runtime and used **Ruru**, a conversational application, to bring them together end to end.
+The central software question in my independent work is how to compose intelligence. A language model can interpret and express information, but an application also has knowledge, specialized computation, retained context, execution policy, and a history of corrections. Giving those responsibilities separate owners makes them easier to improve and examine.
 
-## Starting with an application request
+I developed **KalRu** around that architectural idea, **MemMapRu** around the continuity question, and **Ruru** as a domain-backed application that makes the composition tangible. **KinetRu** provides a complementary example of turning financial research into an interactive workspace.
 
-The most useful way to understand the architecture is to follow a request. A person submits text through Ruru’s React/Next.js interface. A server-side application boundary resolves their session and access policy, then calls the backend with a server-authenticated principal. The browser supplies the interaction; it does not choose the backend identity or receive the model-serving credentials.
+<a id="continue-into-the-system"></a>
+<a id="delivery-diagnosis-and-failure-behavior"></a>
+<a id="engineering-questions-this-work-addresses"></a>
+<a id="giving-state-a-durable-owner"></a>
+<a id="implementation-and-publication-scope"></a>
+<a id="keeping-computation-and-language-generation-separate"></a>
+<a id="kinetru-the-application-side-of-integration"></a>
+<a id="making-memory-explicit"></a>
+<a id="operating-inference-as-its-own-concern"></a>
+<a id="resume-use"></a>
+<a id="review-path"></a>
+<a id="separating-product-intent-from-reusable-execution"></a>
+<a id="starting-with-an-application-request"></a>
+<a id="supporting-application-work"></a>
+<a id="what-these-decisions-enable"></a>
 
-That boundary is often called a backend for frontend, or BFF. It keeps application authentication and upstream integration in one trusted server layer. The Python product service can then reason about an owned request rather than accepting an arbitrary user or conversation identifier from the browser.
+## KalRu's founding idea
 
-The backend resolves a canonical conversation, checks readiness, reserves the logical send, prepares its context, and invokes rendering. The client receives semantic events for progress, text, completion, or failure. A terminal completion follows the durable assistant-message write, giving the interface a meaningful success signal.
+The original architecture described a shared intelligence core for several products. Adapters would express product operations; experts would organize workflows; atomic skills would perform named work. Memory, knowledge, and learning would remain separate, while inference connected to replaceable models.
 
-```mermaid
-flowchart TB
-    A[Application interaction] --> B[Trusted BFF and identity]
-    B --> C[Owned request and conversation]
-    C --> D[Context and deterministic preparation]
-    D --> E[Rendering / inference]
-    E --> F[Persist completed response]
-    F --> G[Terminal response to the client]
-```
-
-*This is the Ruru product path at a high level. The detailed sequence includes readiness checks, replay, admission, failure, and learner behavior.*
-
-## Separating product intent from reusable execution
-
-In the generic platform path, a product adapter translates an application operation into an expert task. An expert composes a workflow from atomic skills: small named units such as retrieval, calculation, or inference preparation. The workflow runner passes request/context/prior-step values into those units and records their status and duration.
-
-This gives a product a place to express its behavior without embedding every concern in one request handler. It also makes a failure easier to locate: a failed computation, a missing skill, and a failed side effect can have separate traces. The current runner executes ordered steps; the design does not depend on turning every module into a network service.
-
-Ruru also has specialized product services for profile readiness, conversation ownership, idempotency, context selection, rendering, and message lifecycle. They reuse platform facilities without being forced through an artificial generic adapter hop. That was an important architectural choice: reusable infrastructure should support a product’s invariants rather than flatten them into a single universal call graph.
+The ambition was reusable expertise. A better retrieval component, computation skill, or context policy could serve another product without moving that product's data into a common undifferentiated prompt. That is a design for reuse, not proof of autonomous intelligence compounding across applications.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abhichkrbrty/Kala-Engine/main/assets/architecture/system-dark.svg">
-  <img alt="KalRu architecture with separate generic orchestration and Ruru product paths, shared persistence/context facilities, and independently hosted inference" src="https://raw.githubusercontent.com/abhichkrbrty/Kala-Engine/main/assets/architecture/system-light.svg">
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="../assets/intelligence-composition-compact-dark.svg">
+  <source media="(max-width: 640px)" srcset="../assets/intelligence-composition-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/intelligence-composition-dark.svg">
+  <img alt="KalRu coordinates product intent, expert and skill execution, reasoning, knowledge, memory, learning and replaceable inference" src="../assets/intelligence-composition-light.svg">
 </picture>
 
-*Adapters, experts, skills, and product services are modular application code. Deterministic domain logic is a package integration; GPU model serving is an independent HTTP boundary.*
+*Responsibilities are modular software boundaries. A component can be deterministic, model-backed, or a combination; the model does not own the whole architecture.*
 
-## Giving state a durable owner
+## What each responsibility contributes
 
-Network retries made request identity a first-class concern. A client can lose a connection after work has begun, or two workers can encounter the same logical send. Ruru binds an opaque send key to an owned conversation and a payload fingerprint. A matching completed retry replays the stored answer; a changed payload conflicts; active execution is reported as in progress.
+An **adapter** gives a product a narrow operation contract. An **expert** owns task composition. A **skill** provides a reusable computation or action. Their hierarchy separates the meaning of an application request from the implementation of its individual steps.
 
-PostgreSQL supplies the durable request and message records. Redis supplies rate limits and coordination for bounded work. Those are different jobs: an ephemeral counter cannot be the authority for what a user already submitted or what answer was completed.
+**Reasoning preparation** selects and assembles eligible context and policy metadata before inference. **Knowledge** supplies source records. **Memory** supplies scoped continuity. **Learning** records feedback or validates proposed state changes. These channels can evolve independently because a document, a remembered preference, and a correction are different kinds of information.
 
-The database cannot make a remote inference call part of one atomic transaction. An ambiguous interruption can therefore require an explicit new send rather than an automatic provider retry. I treated that boundary as a design constraint and tested the public reference around concurrency, persistence failure, disconnection, and restart replay.
+**Inference** supplies a model capability through a provider contract. **Workflows** coordinate execution; **evaluation** and execution traces expose what happened. The implementation includes these interfaces and mechanisms. A strategy label such as `verify` does not by itself create a verification algorithm, and generic learning events do not train model weights.
 
-Conversation identity and profile revision are also separate. Updating the profile changes future context without rewriting earlier messages or silently creating a new canonical conversation. These are application consistency decisions, not model-prompt behavior.
+This is where architecture becomes useful rather than merely tidy. If a response is wrong, I can ask whether its source calculation, selected context, generation, or persistence was responsible. If a model changes, its transport and qualification can change without making it the owner of user memory or deterministic domain rules.
 
-## Making memory explicit
+## Computation and language need different authority
 
-The earlier **MemMapRu** browser prototype explored what it takes to retain and apply useful information from a conversation. It separated captured turns, memory selection, suggested/active context, local persistence, and visible context applied to a later message. The [memory research story](https://github.com/abhichkrbrty/Memmapru) explains the original experiment and its limitations.
+Ruru integrates a private deterministic domain engine. Its calculations and encoded rules produce artifacts that can be identified and validated under the declared methodology. Language generation works from an eligible source package rather than supplying the underlying calculation.
 
-The same question appears at the server boundary in KalRu and Ruru. A conversation window provides recent interaction. Structured personal context has source, ownership, status, and correction semantics. A candidate inference has a different authority from a user statement. A deterministic source artifact has a different authority again.
+The distinction does not certify that every domain claim is empirically true. It makes the system's reasoning inputs and authority inspectable. A fluent explanation cannot silently replace a missing source, broaden a bounded claim, or turn a generated inference into a user fact.
 
-Ruru’s context assembly selects eligible retained items and keeps internal references for provenance. The conversational learner proposes bounded updates from completed owned user messages. Failed learning does not invalidate a response that has already completed. This lets continuity become an inspectable application capability rather than an unbounded accumulation of generated text.
+This arrangement is relevant to applications that combine specialist software with generative interaction: analytical assistants, scientific interfaces, enterprise workflows, and tools that explain the output of an existing computation engine.
 
-Persistent context is distinct from training model weights. It is also distinct from the recurrent latent state used in my market-model research. Both involve history, but they have different storage, ownership, and evaluation contracts.
+## Ruru makes the architecture concrete
 
-## Keeping computation and language generation separate
+Ruru's original application idea joins specialized intelligence with personal continuity. A conversation can draw on prepared domain artifacts, the person's stated context, and completed interaction history while preserving their separate provenance.
 
-Ruru integrates a deterministic domain package that prepares validated artifacts. Rendering consumes those sources along with bounded conversation context. This makes the source computation testable and reusable while allowing language generation to change independently.
+The implementation extends from a React/Next.js interface through trusted application identity into the Python runtime, deterministic package integration, persistent context, inference, and response delivery. Personal Map records structured statements and corrections; a bounded learner proposes validated updates from completed user messages. The generated answer does not automatically become remembered truth.
 
-The model’s job is to produce a response under that contract. It does not become the authority for a calculation merely because it can explain one fluently. Lineage, preparation, and validation add work, but they give me a way to investigate whether an error arose in source construction, context selection, generation, or persistence.
+A significant design lesson was that technical lineage alone is not a useful explanation. The private review history identified a need to expose the relationship among facts, derived evidence, rule application, and bounded claims—not merely list internal identifiers. The architecture separates those explanation responsibilities from language wording and from access to the complete private graph.
 
-The reasoning layer prepares context and strategy metadata before delegating to inference. It is an application preparation layer, with explicit retrieval and provider selection, rather than an assumption that a strategy name guarantees an answer’s correctness.
+[The Ruru case study](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/case-studies/ruru.md) explains the idea, integration, implementation, and remaining qualification boundaries.
 
-## Operating inference as its own concern
+## MemMapRu and evolving context
 
-Model serving has different hardware and lifecycle needs from an API process. I kept provider transport and model/capacity policy behind an inference interface, and the vLLM serving image separate from business logic and the application database.
+MemMapRu's founding hypothesis was that memory should be observable and user-governed outside the model. Conversation history records what happened; selected context determines what is used now; structured memory retains information with scope and change semantics. Retrieval supplies a selection mechanism, while training changes parameters. These are related but different responsibilities.
 
-This made it possible to use local substitutes in tests and an OpenAI-compatible HTTP contract for self-hosted serving. Model choice still requires qualification: structured output, timeouts, context support, and resource behavior vary. Capacity leases, backend health, bounded admission, and circuit state give the runtime a way to respond to overload or interruption.
+The browser prototype implements capture, local state, selection, and context application. The later KalRu/Ruru implementation provides structured personal context and correction policies within an authenticated product. The core also has a MemMapRu adapter, but this does not establish extension-to-runtime integration.
 
-Historical records describe Qwen/vLLM qualification on RunPod and backend deployment work. The implementation documents distinguish those records from a claim that the later complete application is currently online. The service boundary itself is useful beyond this product: an application can evolve without owning GPU startup inside every workflow.
+Potential benefits—better continuity, trust, relevance, and correction quality—need outcome studies. The implemented separation makes those studies possible. [Memory research and comparative context](https://github.com/abhichkrbrty/Memmapru/blob/main/docs/research-context.md).
 
-## Delivery, diagnosis, and failure behavior
+## Relation to established orchestration frameworks
 
-Ruru uses semantic server-sent events for progress and response lifecycle. Its strict renderer can return one validated text delta after generation. The important contract is that the client can distinguish provisional text from a response whose durable completion is confirmed.
+LangChain, LangGraph, Semantic Kernel, AutoGen, and LlamaIndex already provide abstractions for models, tools, data, agents, or execution. Several support deterministic and model-driven computation together. KalRu's priority is its particular product/expert/skill hierarchy and the source/authority semantics developed in Ruru.
 
-Operational traces and events preserve request correlation, workflow outcomes, durations, and safe failure categories. They give an operator a path through the execution without requiring normal logs to contain a user’s private context or raw provider payload. The [reliability document](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/reliability.md) explains the behavior around dependency failure and partial work.
+There is no controlled evidence that it is faster, cheaper, more accurate, or more reliable than those frameworks. A custom core offers semantic control and creates maintenance obligations. [The framework comparison](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/research-context.md) identifies the overlap, differences, and a useful future comparison method.
 
-The public KalRu reference is intentionally small enough to run without private packages or credentials. Its 18 tests cover scoped dispatch, duplicate requests, replay, bounded safe retry, validation, and failure after a text delta. It makes selected architectural contracts executable; the larger application has its own private source and test record.
+## Translating the architecture into operating software
 
-## KinetRu: the application side of integration
+The ideas required substantial implementation around them. Python/FastAPI exposes typed product operations. PostgreSQL owns durable conversations, requests, and context; Redis coordinates bounded work. The BFF resolves trusted identity. Provider-independent inference connects to separate vLLM serving. Semantic SSE carries the response lifecycle.
 
-**KinetRu** tackles another part of the stack: turning structured financial data into a workspace a person can navigate. The later Next.js/TypeScript source includes charting, available-day discovery, replay controls, report fetching, same-origin proxy handlers, and selected Clerk session/access guards.
+Those mechanisms support architectural properties. Durable request identity allows a completed retry to replay an answer. Stored context can survive a conversation window. Independent inference can change hardware/lifecycle without taking ownership of domain state. Completion is persisted before the client receives terminal success.
 
-Its live workspace polls HTTP endpoints for status, signals, and bars. The interface has to maintain chart and selection state while requests load or fail. Replay and report views make the upstream contract a product-interaction problem, not simply a data fetch. Some components remain mock/demo surfaces, which the [application case study](https://github.com/abhichkrbrty/Kinetru/blob/main/docs/full-stack-architecture.md) separates from integrated paths.
+Ambiguous provider failure remains a real boundary: a database transaction cannot make a remote model call exactly once. Ordered skill workflows also have a narrower scope than a general durable graph executor. These tradeoffs are explained in the [engineering decisions](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/engineering-decisions.md), rather than hidden behind a generic architecture diagram.
 
-## What these decisions enable
+## KinetRu and complete application ownership
 
-The reusable pieces address common needs in AI-native SaaS, enterprise assistants, workflow automation, and backend platforms. A new product can have its own operation contract and context policy while reusing execution, inference, and persistence interfaces. The implemented registries and multiple adapters establish that extension structure; Ruru supplies the clearest end-to-end application example.
+KinetRu asks how a person can interrogate financial analysis. Its selected-session replay and analytical report views separate the unfolding event from a session-level assessment. Charts, selection state, loading, and backend data contracts have to agree for that experience to be useful.
 
-For senior engineering and architecture work, the value lies in connecting the decisions across layers: identity affects data ownership; data ownership affects context; context affects inference; inference failure affects the message lifecycle; and that lifecycle determines what the interface can safely tell a user. These are the tradeoffs I want to make visible in a technical review.
+The later Next.js/TypeScript implementation connects workspaces to an earlier research backend through server-side integration. It complements the current EbisRu program without establishing a direct current feed. [Application research case study](https://github.com/abhichkrbrty/Kinetru/blob/main/docs/full-stack-architecture.md).
 
-<a id="review-path"></a>
-<a id="engineering-questions-this-work-addresses"></a>
-<a id="supporting-application-work"></a>
-<a id="resume-use"></a>
+## Professional relevance and technical continuation
 
-## Continue into the system
+This work combines system design, backend development, full-stack integration, AI composition, and technical decision-making. My professional software/solution-engineering background informs the architecture; independent projects let me own and test the entire path.
 
-[KalRu architecture](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/architecture.md) · [Ruru end-to-end case study](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/case-studies/ruru.md) · [Engineering decisions](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/engineering-decisions.md) · [Runnable reference](https://github.com/abhichkrbrty/Kala-Engine/tree/main/examples/reference_runtime) · [MemMapRu](https://github.com/abhichkrbrty/Memmapru)
+[KalRu intelligence architecture](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/intelligence-architecture.md) · [Detailed system architecture](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/architecture.md) · [Ruru](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/case-studies/ruru.md) · [Runnable public reference](https://github.com/abhichkrbrty/Kala-Engine/tree/main/examples/reference_runtime)
 
-## Implementation and publication scope
+## Scope
 
-KalRu/Ruru’s source, test definitions, deployment records, and current local work have different evidence scopes, retained in the [implementation-status document](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/implementation-status.md). The later complete release remains gated; current production availability is not established here. The public example is independently written, and private source, prompts, domain rules, user data, and endpoints remain excluded.
-
-The web application extends the Vercel AI Chatbot template and established Next.js/Auth.js infrastructure; product-specific integration is distinguished from those foundations. KinetRu’s route policies and mock surfaces differ across paths, and its current full application/deployment qualification is not established. Stream resumption, universal token-level streaming, distributed DAG execution, online model-weight training, and production Qdrant rollout are not implied by this narrative.
+The current evidence supports implemented components, selected historical qualification, and application integration at their recorded scopes. It does not establish a fully released current service, autonomous cross-product learning, general cognitive reasoning, or framework superiority. KinetRu retains route-policy/mock/testing gaps. The MemMapRu extension has historical local milestones rather than current release qualification. Private source, prompts, algorithms, personal data, and endpoints remain excluded; the public reference is independently written.

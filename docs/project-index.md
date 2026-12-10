@@ -8,17 +8,19 @@ All **24 public repositories** were inventoried on 9 December 2026. There were n
 
 | Repository | Verified purpose | Evidence / maturity |
 | --- | --- | --- |
-| [Kala-Engine](https://github.com/abhichkrbrty/Kala-Engine) | Modular AI runtime and Ruru integration showcase | Verified docs, runnable synthetic reference, tests and CI |
-| [EbisRu](https://github.com/abhichkrbrty/EbisRu) | Financial data engineering and quantitative research showcase | Private-source evidence, synthetic public pipeline; research outcomes mixed |
+| [Kala-Engine](https://github.com/abhichkrbrty/Kala-Engine) | Modular intelligence architecture and Ruru reference application | Verified docs, runnable synthetic reference, tests and CI |
+| [EbisRu](https://github.com/abhichkrbrty/EbisRu) | Quantitative intelligence and systematic research environment | Private-source evidence, synthetic public pipeline; research outcomes mixed |
+
+Trishul is a prominent [internal-market-state research program within EbisRu](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/trishul.md), not a separate repository. The [comparative assessment](research-context.md) explains the project objectives and their relationship to established research.
 
 ## B — Supporting projects and navigation
 
 | Repository | Verified purpose | Evidence / maturity |
 | --- | --- | --- |
 | [abhichkrbrty](https://github.com/abhichkrbrty/abhichkrbrty) | Central professional portfolio navigation | Profile documentation |
-| [Kinetru](https://github.com/abhichkrbrty/Kinetru) | Financial application integration case study | Private Next.js UI/API proxy source; public architecture |
+| [Kinetru](https://github.com/abhichkrbrty/Kinetru) | Interactive financial research, replay and analysis | Private Next.js UI/API proxy source; public architecture |
 | [Nasdaq-Support-Resistance](https://github.com/abhichkrbrty/Nasdaq-Support-Resistance) | Historical Streamlit market visualization modules | Python dashboard source; no automated tests/CI |
-| [Memmapru](https://github.com/abhichkrbrty/Memmapru) | Application-memory research and browser-extension case study | Later private committed capture/storage/context prototype identified in the editorial review; historical local milestones, no current service qualification |
+| [Memmapru](https://github.com/abhichkrbrty/Memmapru) | Persistent intelligence and governed-memory research | Later private committed capture/storage/context prototype identified in the editorial review; historical local milestones, no current service qualification |
 
 ## C — Academic and historical research
 
