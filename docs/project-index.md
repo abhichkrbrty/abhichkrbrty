@@ -18,6 +18,7 @@ All **24 public repositories** were inventoried on 9 December 2026. There were n
 | [abhichkrbrty](https://github.com/abhichkrbrty/abhichkrbrty) | Central professional portfolio navigation | Profile documentation |
 | [Kinetru](https://github.com/abhichkrbrty/Kinetru) | Financial application integration case study | Private Next.js UI/API proxy source; public architecture |
 | [Nasdaq-Support-Resistance](https://github.com/abhichkrbrty/Nasdaq-Support-Resistance) | Historical Streamlit market visualization modules | Python dashboard source; no automated tests/CI |
+| [Memmapru](https://github.com/abhichkrbrty/Memmapru) | Application-memory research and browser-extension case study | Later private committed capture/storage/context prototype identified in the editorial review; historical local milestones, no current service qualification |
 
 ## C — Academic and historical research
 
@@ -47,7 +48,6 @@ All **24 public repositories** were inventoried on 9 December 2026. There were n
 | Repository | Verified purpose | Evidence / maturity |
 | --- | --- | --- |
 | [Kinetru-Runtime](https://github.com/abhichkrbrty/Kinetru-Runtime) | Historical delivery-layer architecture note | README and generic diagram; no public service implementation |
-| [Memmapru](https://github.com/abhichkrbrty/Memmapru) | Historical standalone memory-system architecture note | README and generic diagram; separate product qualification unestablished |
 | [Rurusystems](https://github.com/abhichkrbrty/Rurusystems) | Historical ecosystem architecture map | README and diagram; not a system implementation repository |
 | [abhichkrbrty.github.io](https://github.com/abhichkrbrty/abhichkrbrty.github.io) | Older template-derived React portfolio website | Application source; older React Scripts stack and template documentation |
 | [project-nasdaq-sranalysis](https://github.com/abhichkrbrty/project-nasdaq-sranalysis) | Legacy HTML redirect and screenshots | Redirect page; no quantitative implementation |
@@ -55,6 +55,6 @@ All **24 public repositories** were inventoried on 9 December 2026. There were n
 
 ## Navigation decisions
 
-EbisRu and KalRu are the strongest entry points. Kinetru is supporting application evidence with narrower qualification. Academic and learning work remains visible here without competing with the professional review paths. Historical architecture notes are not evidence that the complete ecosystem is deployed.
+EbisRu and KalRu are the strongest entry points. Kinetru is supporting application evidence with narrower qualification. Academic and learning work remains visible here without competing with the professional review paths. Historical architecture notes are not evidence that the complete ecosystem is deployed. The later MemMapRu history review identified a committed extension prototype beyond the original public notes; its new case study records that narrower implementation scope separately.
 
 No repository was deleted, archived, privatized or history-rewritten. The current profile does not promote older trading summaries as qualified alpha, template portfolios as original frameworks, or proposal documents as completed products. Existing licensing, data provenance and privacy questions require separate review before reusing old artifacts in new public material.

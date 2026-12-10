@@ -15,7 +15,7 @@ def files():
 
 
 def anchors(path):
-    result, seen = set(), {}
+    result, seen = set(re.findall(r'\bid=["\']([^"\']+)["\']', path.read_text())), {}
     for line in path.read_text().splitlines():
         if re.match(r"^#{1,6} ", line):
             value = re.sub(r"[^\w -]", "", re.sub(r"^#{1,6} +", "", line).lower()).replace(" ", "-")

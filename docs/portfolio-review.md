@@ -35,3 +35,7 @@ Recommended pins, in order: **EbisRu**, **Kala-Engine**, **Kinetru**. Additional
 [Exact manual pin instructions](profile-maintenance.md). Repository pinning was unavailable through the connected API and browser tooling; no pin update is claimed.
 
 The account biography also needs [manual completion](profile-maintenance.md#biography--manual-completion-required): the connected token could edit repositories but not user-profile settings. No scope expansion was performed.
+
+## Later editorial reconstruction
+
+The subsequent storytelling pass preserved this initial review and its evidence boundaries. It expanded the profile and all three specialization pages into standalone narratives, added the MemMapRu extension history case study, and deepened EbisRu/Trishul and KinetRu explanations. The [website handoff](website-editorial-handoff.md) records the shared narrative and metric scopes. The project index now distinguishes the newly identified private extension implementation from its earlier public proposal documents.

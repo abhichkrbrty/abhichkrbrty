@@ -38,3 +38,19 @@ jobs:
           (cd "$scanner_dir"; awk -v target="$archive" '$2 == target {print}' checksums.txt | sha256sum --check --strict; tar -xzf "$archive" gitleaks)
           "$scanner_dir/gitleaks" git . --log-opts=--all --redact --no-banner
           "$scanner_dir/gitleaks" dir . --redact --no-banner
+
+  diagrams:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Install pinned renderer outside checkout
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-render" @mermaid-js/mermaid-cli@11.12.0 --no-audit --no-fund --ignore-scripts
+      - name: Render both themes
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+        run: MMDC="$RUNNER_TEMP/portfolio-render/node_modules/.bin/mmdc" node tools/render_mermaid.mjs
