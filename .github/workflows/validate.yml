@@ -1,0 +1,40 @@
+name: Public portfolio validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  documentation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - run: python3 tools/check_docs.py
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Verify pinned scanner and scan public content
+        env:
+          GITLEAKS_VERSION: 8.30.1
+        run: |
+          set -euo pipefail
+          scanner_dir="$RUNNER_TEMP/portfolio-gitleaks"
+          mkdir -p "$scanner_dir"
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          release="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          curl --fail --silent --show-error --location "$release/$archive" --output "$scanner_dir/$archive"
+          curl --fail --silent --show-error --location "$release/gitleaks_${GITLEAKS_VERSION}_checksums.txt" --output "$scanner_dir/checksums.txt"
+          (cd "$scanner_dir"; awk -v target="$archive" '$2 == target {print}' checksums.txt | sha256sum --check --strict; tar -xzf "$archive" gitleaks)
+          "$scanner_dir/gitleaks" git . --log-opts=--all --redact --no-banner
+          "$scanner_dir/gitleaks" dir . --redact --no-banner
