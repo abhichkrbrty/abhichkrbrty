@@ -33,3 +33,5 @@ No employer code/data/architecture, private strategy, model weight, fitted param
 Recommended pins, in order: **EbisRu**, **Kala-Engine**, **Kinetru**. Additional slots are intentionally unnecessary. The profile and flagship documents form stable resume entry points; see each career overview for project wording and links.
 
 [Exact manual pin instructions](profile-maintenance.md). Repository pinning was unavailable through the connected API and browser tooling; no pin update is claimed.
+
+The account biography also needs [manual completion](profile-maintenance.md#biography--manual-completion-required): the connected token could edit repositories but not user-profile settings. No scope expansion was performed.
